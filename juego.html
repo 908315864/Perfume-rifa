@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Juego del Número</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+    }
+    button, input {
+      padding: 10px;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+    #resultado {
+      margin-top: 20px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+  </style>
+
+  <!-- ✅ Nueva versión de EmailJS -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>
+    (function(){
+      emailjs.init({
+        publicKey: "KRgnF_kZqS5zuY8vo"
+      });
+    })();
+  </script>
+</head>
+<body>
+  <h1>Juego del Número</h1>
+
+  <!-- Formulario para el nombre -->
+  <div id="registro">
+    <p>Escribe tu nombre:</p>
+    <input type="text" id="nombreJugador" placeholder="Tu nombre">
+    <br>
+    <button onclick="registrarNombre()">Aceptar</button>
+  </div>
+
+  <!-- Juego oculto al inicio -->
+  <div id="juego" style="display:none;">
+    <p>Tienes <span id="intentosRestantes">3</span> intentos</p>
+    <button id="jugarBtn">Jugar</button>
+    <p id="resultado"></p>
+  </div>
+
+  <script>
+    const boton = document.getElementById("jugarBtn");
+    const resultado = document.getElementById("resultado");
+    const intentosTexto = document.getElementById("intentosRestantes");
+    let nombreJugador = "";
+
+    // Recuperar intentos desde localStorage
+    let intentos = parseInt(localStorage.getItem("intentos")) || 3;
+    intentosTexto.textContent = intentos;
+
+    function registrarNombre() {
+      const input = document.getElementById("nombreJugador");
+      if (input.value.trim() === "") {
+        alert("Por favor escribe tu nombre.");
+        return;
+      }
+      nombreJugador = input.value.trim();
+      document.getElementById("registro").style.display = "none";
+      document.getElementById("juego").style.display = "block";
+
+      // Si ya no quedan intentos, bloquear
+      if (intentos <= 0) {
+        bloquearJuego("🚫 Ya no tienes intentos.");
+      }
+    }
+
+    boton.addEventListener("click", () => {
+      if (intentos <= 0) {
+        bloquearJuego("🚫 Ya no tienes intentos.");
+        return;
+      }
+
+      const numero = Math.floor(Math.random() * 10) + 1;
+      intentos--;
+      localStorage.setItem("intentos", intentos);
+      intentosTexto.textContent = intentos;
+
+      if (numero === 6) {
+        resultado.textContent = "🎉 WIN 🎉 (Número: " + numero + ")";
+        enviarCorreo(nombreJugador);
+        bloquearJuego("🚫 El juego terminó porque salió el 6.");
+      } else {
+        resultado.textContent = "Perdiste 😢 (Número: " + numero + ")";
+        if (intentos === 0) {
+          bloquearJuego("🚫 Te quedaste sin intentos.");
+        }
+      }
+    });
+
+    function bloquearJuego(mensajeExtra) {
+      boton.disabled = true;
+      resultado.textContent += " " + mensajeExtra;
+    }
+
+    // Enviar correo con EmailJS (SDK nuevo)
+    function enviarCorreo(nombre) {
+      emailjs.send("service_ibcxdve", "template_1oq84ni", {
+        jugador: nombre,
+        email_destino: "diegoymateogonzales@gmail.com"
+      }).then(() => {
+        alert("📧 Se ha enviado un correo notificando la victoria de " + nombre);
+      }, (err) => {
+        alert("❌ Error al enviar correo: " + JSON.stringify(err));
+      });
+    }
+  </script>
+</body>
+</html>
